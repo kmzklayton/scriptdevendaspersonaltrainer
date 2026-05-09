@@ -1,0 +1,1859 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Script de Vendas no WhatsApp para Personal Trainers</title>
+  <style>
+    :root {
+      --bg: #050505;
+      --bg-soft: #0b0b0d;
+      --bg-panel: #111114;
+      --card: rgba(255, 255, 255, 0.045);
+      --card-strong: rgba(255, 255, 255, 0.08);
+      --red: #ff2020;
+      --red-soft: rgba(255, 32, 32, 0.12);
+      --red-mid: rgba(255, 32, 32, 0.35);
+      --red-dark: #8b1111;
+      --green: #22c55e;
+      --white: #ffffff;
+      --text: #d7d7d7;
+      --muted: #9b9b9b;
+      --border: rgba(255, 32, 32, 0.25);
+      --line: rgba(255, 255, 255, 0.12);
+      --silver: #c9c9c9;
+      --whatsapp: #25D366;
+      --shadow-red: 0 0 24px rgba(255, 32, 32, 0.28);
+      --shadow-soft: 0 18px 70px rgba(0, 0, 0, 0.38);
+      --radius: 8px;
+      --max: 1180px;
+      --font-body: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-title: Poppins, Montserrat, Inter, ui-sans-serif, system-ui, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      background:
+        linear-gradient(135deg, rgba(255, 32, 32, 0.11) 0 1px, transparent 1px 44px),
+        linear-gradient(45deg, rgba(255, 255, 255, 0.045) 0 1px, transparent 1px 58px),
+        linear-gradient(180deg, #050505 0%, #0a0a0c 44%, #050505 100%);
+      color: var(--text);
+      font-family: var(--font-body);
+      line-height: 1.6;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background:
+        linear-gradient(90deg, rgba(255, 32, 32, 0.16), transparent 16%, transparent 84%, rgba(255, 32, 32, 0.12)),
+        repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.02) 0 1px, transparent 1px 5px);
+      mix-blend-mode: screen;
+      opacity: 0.48;
+      z-index: -1;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button,
+    input,
+    textarea,
+    select {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .app-shell {
+      width: min(100%, var(--max));
+      margin: 0 auto;
+      padding: 0 18px 56px;
+    }
+
+    .top-progress {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      width: 100%;
+      border-bottom: 1px solid var(--border);
+      background: rgba(5, 5, 5, 0.92);
+      backdrop-filter: blur(18px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
+    }
+
+    .progress-inner {
+      width: min(100%, var(--max));
+      margin: 0 auto;
+      padding: 10px 18px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .progress-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      color: var(--silver);
+      font-size: 0.82rem;
+      font-weight: 800;
+      letter-spacing: 0;
+      text-transform: uppercase;
+    }
+
+    .progress-row strong {
+      color: var(--white);
+    }
+
+    .progress-track {
+      height: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .progress-fill {
+      width: 0%;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--red-dark), var(--red), var(--whatsapp));
+      box-shadow: 0 0 18px rgba(255, 32, 32, 0.5);
+      transition: width 240ms ease;
+    }
+
+    .hero {
+      min-height: calc(100svh - 60px);
+      display: grid;
+      align-content: center;
+      gap: 26px;
+      padding: 42px 0 28px;
+      position: relative;
+    }
+
+    .hero::after,
+    .module::before {
+      content: "";
+      position: absolute;
+      pointer-events: none;
+      border: 1px solid rgba(255, 32, 32, 0.45);
+      filter: drop-shadow(0 0 10px rgba(255, 32, 32, 0.28));
+    }
+
+    .hero::after {
+      right: 0;
+      top: 34px;
+      width: min(42vw, 450px);
+      height: 170px;
+      clip-path: polygon(0 0, 78% 0, 100% 22%, 100% 100%, 22% 100%, 0 78%);
+      opacity: 0.42;
+    }
+
+    .kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      width: fit-content;
+      min-height: 36px;
+      padding: 7px 12px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: rgba(255, 32, 32, 0.08);
+      color: var(--silver);
+      font-size: 0.78rem;
+      font-weight: 900;
+      letter-spacing: 0;
+      text-transform: uppercase;
+    }
+
+    .kicker::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--red);
+      box-shadow: 0 0 14px var(--red);
+    }
+
+    h1,
+    h2,
+    h3,
+    h4 {
+      margin: 0;
+      font-family: var(--font-title);
+      line-height: 1.05;
+      color: var(--white);
+      letter-spacing: 0;
+    }
+
+    h1 {
+      max-width: 980px;
+      font-size: clamp(3.15rem, 12vw, 7.5rem);
+      font-weight: 950;
+      text-transform: uppercase;
+    }
+
+    .metal {
+      display: block;
+      color: transparent;
+      background: linear-gradient(180deg, #fff 0%, #bcbcbc 38%, #f6f6f6 54%, #6d6d6d 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      text-shadow: 0 1px 0 #fff, 0 14px 26px rgba(0, 0, 0, 0.55);
+    }
+
+    .red-text {
+      color: var(--red);
+      text-shadow: 0 0 22px rgba(255, 32, 32, 0.44);
+    }
+
+    .hero-subtitle {
+      max-width: 760px;
+      margin: 0;
+      font-size: clamp(1.08rem, 2.2vw, 1.45rem);
+      color: var(--silver);
+    }
+
+    .hero-lede {
+      max-width: 760px;
+      margin: 0;
+      color: var(--muted);
+      font-size: 1rem;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .btn {
+      min-height: 46px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 12px 18px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--white);
+      font-weight: 900;
+      line-height: 1.1;
+      transition: transform 180ms ease, border-color 180ms ease, background 180ms ease, box-shadow 180ms ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      border-color: rgba(255, 32, 32, 0.75);
+      background: rgba(255, 32, 32, 0.12);
+      box-shadow: var(--shadow-red);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--red-dark), var(--red));
+      border-color: rgba(255, 255, 255, 0.28);
+      color: var(--white);
+      box-shadow: 0 0 0 1px rgba(255, 32, 32, 0.28), 0 12px 30px rgba(255, 32, 32, 0.28);
+      text-transform: uppercase;
+    }
+
+    .btn-icon {
+      width: 20px;
+      height: 20px;
+      display: inline-grid;
+      place-items: center;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 50%;
+      font-size: 0.78rem;
+    }
+
+    .benefit-grid,
+    .stats-grid,
+    .tool-grid,
+    .script-grid,
+    .field-grid,
+    .prompt-grid,
+    .error-grid {
+      display: grid;
+      gap: 12px;
+    }
+
+    .benefit-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      margin-top: 2px;
+    }
+
+    .benefit-card,
+    .glass-card,
+    .script-card,
+    .tool-panel,
+    .flow-item,
+    details,
+    .final-message {
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: var(--radius);
+      background: linear-gradient(180deg, var(--card-strong), rgba(255, 255, 255, 0.025));
+      box-shadow: var(--shadow-soft);
+      backdrop-filter: blur(12px);
+    }
+
+    .benefit-card {
+      min-height: 88px;
+      padding: 14px;
+      display: grid;
+      align-content: center;
+      gap: 6px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .benefit-card::before,
+    .script-card::before,
+    .tool-panel::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(120deg, transparent, rgba(255, 32, 32, 0.1), transparent);
+      transform: translateX(-100%);
+      transition: transform 420ms ease;
+    }
+
+    .benefit-card:hover::before,
+    .script-card:hover::before,
+    .tool-panel:hover::before {
+      transform: translateX(100%);
+    }
+
+    .benefit-card strong {
+      color: var(--white);
+      font-weight: 900;
+      line-height: 1.2;
+    }
+
+    .benefit-card span,
+    .mini-text {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .nav-wrap {
+      position: sticky;
+      top: 58px;
+      z-index: 40;
+      margin: 0 -18px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      border-bottom: 1px solid var(--border);
+      background: rgba(5, 5, 5, 0.9);
+      backdrop-filter: blur(18px);
+    }
+
+    .module-nav {
+      width: min(100%, var(--max));
+      margin: 0 auto;
+      padding: 10px 18px;
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: thin;
+      scrollbar-color: var(--red) transparent;
+    }
+
+    .module-nav a {
+      flex: 0 0 auto;
+      min-height: 38px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 9px 12px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 999px;
+      color: var(--silver);
+      background: rgba(255, 255, 255, 0.045);
+      font-size: 0.82rem;
+      font-weight: 800;
+      line-height: 1;
+      white-space: nowrap;
+    }
+
+    .module-nav a:hover {
+      border-color: var(--border);
+      color: var(--white);
+      background: rgba(255, 32, 32, 0.12);
+    }
+
+    .section-band,
+    .module {
+      position: relative;
+      padding: 52px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      scroll-margin-top: 130px;
+    }
+
+    .module::before {
+      left: 0;
+      top: 24px;
+      width: 54px;
+      height: 54px;
+      clip-path: polygon(0 0, 78% 0, 100% 22%, 100% 100%, 0 100%);
+      opacity: 0.45;
+    }
+
+    .section-head {
+      display: grid;
+      gap: 13px;
+      max-width: 820px;
+      margin-bottom: 24px;
+      padding-left: 4px;
+    }
+
+    .module-number {
+      display: inline-flex;
+      align-items: center;
+      width: fit-content;
+      min-height: 30px;
+      padding: 5px 10px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      color: var(--red);
+      background: rgba(255, 32, 32, 0.09);
+      font-weight: 950;
+      font-size: 0.76rem;
+      text-transform: uppercase;
+    }
+
+    h2 {
+      font-size: clamp(1.9rem, 6.5vw, 4.4rem);
+      font-weight: 950;
+      text-transform: uppercase;
+    }
+
+    h3 {
+      font-size: clamp(1.18rem, 3.5vw, 1.65rem);
+      font-weight: 900;
+    }
+
+    h4 {
+      font-size: 1.02rem;
+      font-weight: 900;
+    }
+
+    .section-head p,
+    .module-intro {
+      margin: 0;
+      color: var(--muted);
+      font-size: 1rem;
+    }
+
+    .quote-line {
+      margin: 8px 0 0;
+      padding: 14px 16px;
+      border-left: 3px solid var(--red);
+      background: linear-gradient(90deg, rgba(255, 32, 32, 0.14), rgba(255, 255, 255, 0.025));
+      color: var(--white);
+      font-weight: 900;
+    }
+
+    .stats-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      margin-top: 20px;
+    }
+
+    .stat {
+      padding: 14px;
+      border-left: 2px solid var(--red);
+    }
+
+    .stat strong {
+      display: block;
+      color: var(--white);
+      font-family: var(--font-title);
+      font-size: 1.35rem;
+      font-weight: 950;
+      line-height: 1;
+    }
+
+    .flow-grid {
+      display: grid;
+      gap: 10px;
+      margin: 22px 0;
+    }
+
+    .flow-item {
+      position: relative;
+      min-height: 70px;
+      padding: 14px 14px 14px 58px;
+      overflow: hidden;
+    }
+
+    .flow-item::before {
+      content: attr(data-step);
+      position: absolute;
+      left: 14px;
+      top: 16px;
+      width: 30px;
+      height: 30px;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      color: var(--red);
+      background: rgba(255, 32, 32, 0.1);
+      font-size: 0.8rem;
+      font-weight: 950;
+    }
+
+    .flow-item strong {
+      display: block;
+      color: var(--white);
+      line-height: 1.22;
+      margin-bottom: 2px;
+    }
+
+    .flow-item span {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .tool-panel {
+      position: relative;
+      overflow: hidden;
+      padding: 16px;
+      margin-top: 18px;
+    }
+
+    .tool-panel-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .tool-panel-head p {
+      margin: 5px 0 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .field-grid {
+      grid-template-columns: 1fr;
+    }
+
+    label {
+      display: grid;
+      gap: 7px;
+      color: var(--silver);
+      font-size: 0.82rem;
+      font-weight: 900;
+      text-transform: uppercase;
+    }
+
+    input,
+    textarea {
+      width: 100%;
+      min-height: 44px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: var(--radius);
+      outline: none;
+      background: rgba(0, 0, 0, 0.28);
+      color: var(--white);
+      padding: 11px 12px;
+      transition: border-color 180ms ease, box-shadow 180ms ease, background 180ms ease;
+    }
+
+    textarea {
+      min-height: 88px;
+      resize: vertical;
+    }
+
+    input:focus,
+    textarea:focus {
+      border-color: rgba(255, 32, 32, 0.7);
+      background: rgba(255, 32, 32, 0.055);
+      box-shadow: 0 0 0 3px rgba(255, 32, 32, 0.12);
+    }
+
+    .content-grid {
+      display: grid;
+      gap: 16px;
+    }
+
+    .glass-card {
+      padding: 16px;
+    }
+
+    .glass-card p,
+    .script-card p,
+    details p {
+      margin: 8px 0 0;
+      color: var(--muted);
+    }
+
+    .steps-list {
+      display: grid;
+      gap: 8px;
+      margin: 14px 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .steps-list li {
+      position: relative;
+      padding: 10px 12px 10px 36px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.035);
+      color: var(--text);
+    }
+
+    .steps-list li::before {
+      content: "✓";
+      position: absolute;
+      left: 12px;
+      top: 10px;
+      color: var(--green);
+      font-weight: 950;
+    }
+
+    .script-grid,
+    .prompt-grid,
+    .error-grid {
+      grid-template-columns: 1fr;
+      margin-top: 16px;
+    }
+
+    .script-card {
+      position: relative;
+      overflow: hidden;
+      padding: 14px;
+    }
+
+    .script-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .script-head h4 {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .wa-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--whatsapp);
+      box-shadow: 0 0 14px rgba(37, 211, 102, 0.8);
+    }
+
+    .copy-btn {
+      min-height: 36px;
+      padding: 8px 10px;
+      border: 1px solid rgba(37, 211, 102, 0.38);
+      border-radius: var(--radius);
+      background: rgba(37, 211, 102, 0.1);
+      color: #dfffee;
+      font-size: 0.78rem;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .copy-btn:hover {
+      border-color: rgba(37, 211, 102, 0.82);
+      background: rgba(37, 211, 102, 0.18);
+    }
+
+    .copy-content,
+    .sim-output {
+      margin: 0;
+      padding: 13px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: var(--radius);
+      background: rgba(0, 0, 0, 0.32);
+      color: #efefef;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      font-family: var(--font-body);
+      font-size: 0.94rem;
+    }
+
+    .chat-stack {
+      display: grid;
+      gap: 10px;
+      margin-top: 15px;
+    }
+
+    .chat-bubble {
+      width: fit-content;
+      max-width: min(100%, 700px);
+      padding: 12px 14px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--text);
+    }
+
+    .chat-bubble.you {
+      justify-self: end;
+      border-color: rgba(37, 211, 102, 0.28);
+      background: rgba(37, 211, 102, 0.11);
+    }
+
+    .chat-bubble.lead {
+      justify-self: start;
+      border-color: rgba(255, 255, 255, 0.1);
+    }
+
+    .checklist {
+      display: grid;
+      gap: 9px;
+      margin-top: 16px;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.035);
+      color: var(--text);
+      text-transform: none;
+      font-size: 0.96rem;
+      font-weight: 650;
+      cursor: pointer;
+    }
+
+    .check-item input {
+      width: 19px;
+      min-height: 19px;
+      height: 19px;
+      margin: 2px 0 0;
+      accent-color: var(--red);
+      cursor: pointer;
+    }
+
+    .action-box {
+      margin-top: 16px;
+      padding: 14px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: linear-gradient(90deg, rgba(255, 32, 32, 0.11), rgba(255, 255, 255, 0.03));
+    }
+
+    .action-box strong {
+      display: block;
+      color: var(--white);
+      margin-bottom: 4px;
+    }
+
+    .action-box p {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    details {
+      overflow: hidden;
+    }
+
+    details + details {
+      margin-top: 10px;
+    }
+
+    summary {
+      min-height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 14px 16px;
+      color: var(--white);
+      font-weight: 900;
+      cursor: pointer;
+      list-style: none;
+    }
+
+    summary::-webkit-details-marker {
+      display: none;
+    }
+
+    summary::after {
+      content: "+";
+      flex: 0 0 auto;
+      width: 26px;
+      height: 26px;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      color: var(--red);
+      line-height: 1;
+    }
+
+    details[open] summary::after {
+      content: "−";
+    }
+
+    .details-body {
+      padding: 0 16px 16px;
+    }
+
+    .simulator-grid {
+      display: grid;
+      gap: 12px;
+    }
+
+    .sim-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .sim-output-wrap {
+      display: grid;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .final-message {
+      display: none;
+      margin-top: 18px;
+      padding: 18px;
+      border-color: rgba(37, 211, 102, 0.35);
+      background: linear-gradient(135deg, rgba(37, 211, 102, 0.14), rgba(255, 255, 255, 0.04));
+    }
+
+    .final-message.show {
+      display: block;
+    }
+
+    .final-message strong {
+      display: block;
+      color: var(--white);
+      font-size: 1.2rem;
+    }
+
+    .footer {
+      padding: 34px 0 0;
+      color: var(--muted);
+      text-align: center;
+      font-size: 0.92rem;
+    }
+
+    @media (min-width: 680px) {
+      .app-shell {
+        padding-inline: 26px;
+      }
+
+      .benefit-grid,
+      .stats-grid {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+      }
+
+      .field-grid,
+      .simulator-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .script-grid,
+      .prompt-grid,
+      .error-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (min-width: 920px) {
+      .hero {
+        padding-top: 52px;
+      }
+
+      .content-grid {
+        grid-template-columns: minmax(0, 1fr) 360px;
+        align-items: start;
+      }
+
+      .flow-grid {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+      }
+
+      .timeline-grid {
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+      }
+
+      .flow-item {
+        min-height: 140px;
+        padding: 58px 12px 14px;
+      }
+
+      .flow-item::before {
+        left: 12px;
+        top: 14px;
+      }
+
+      .tool-panel {
+        padding: 20px;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .progress-row {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 3px;
+      }
+
+      .hero-actions,
+      .btn,
+      .copy-btn {
+        width: 100%;
+      }
+
+      .script-head {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .copy-btn {
+        justify-content: center;
+      }
+
+      .benefit-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="top-progress" aria-label="Progresso do Script">
+    <div class="progress-inner">
+      <div class="progress-row">
+        <span id="progressText">Progresso do Script: <strong>0%</strong></span>
+        <span id="progressCount">0 de 0 etapas concluídas</span>
+      </div>
+      <div class="progress-track" aria-hidden="true">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </div>
+  </div>
+
+  <main class="app-shell">
+    <section class="hero" id="topo">
+      <span class="kicker">Order Bump de Conversão</span>
+      <div>
+        <h1>
+          <span class="metal">Script de Vendas</span>
+          <span class="red-text">no WhatsApp</span>
+        </h1>
+      </div>
+      <p class="hero-subtitle">Transforme interessados em alunos com uma conversa simples, consultiva e estratégica.</p>
+      <p class="hero-lede">Use este método para responder leads com clareza, entender o momento da pessoa, apresentar sua solução e conduzir o fechamento sem parecer insistente.</p>
+      <div class="quote-line">Pare de mandar preço no automático. Venda depois de entender o problema.</div>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#comece-aqui"><span class="btn-icon">▶</span> Começar o script</a>
+        <a class="btn" href="#simulador"><span class="btn-icon">✦</span> Gerar mensagem</a>
+      </div>
+      <div class="benefit-grid">
+        <div class="benefit-card"><strong>Responda leads com segurança</strong><span>Sem improvisar a cada conversa.</span></div>
+        <div class="benefit-card"><strong>Faça perguntas que vendem</strong><span>Qualifique sem parecer interrogatório.</span></div>
+        <div class="benefit-card"><strong>Apresente sua oferta com clareza</strong><span>Conecte plano, dor e próximo passo.</span></div>
+        <div class="benefit-card"><strong>Contorne objeções comuns</strong><span>Responda com calma e direção.</span></div>
+        <div class="benefit-card"><strong>Faça follow-up sem ser chato</strong><span>Retome a conversa com contexto.</span></div>
+      </div>
+    </section>
+
+    <div class="nav-wrap" aria-label="Navegação por módulos">
+      <nav class="module-nav">
+        <a href="#comece-aqui">Comece Aqui</a>
+        <a href="#preparar">Preparar Atendimento</a>
+        <a href="#fluxo">Fluxo da Conversa</a>
+        <a href="#primeira-resposta">Primeira Resposta</a>
+        <a href="#qualificacao">Qualificação</a>
+        <a href="#diagnostico">Diagnóstico</a>
+        <a href="#oferta">Apresentação da Oferta</a>
+        <a href="#preco">Como Falar Preço</a>
+        <a href="#objecoes">Objeções</a>
+        <a href="#fechamento">Fechamento</a>
+        <a href="#follow-up">Follow-up</a>
+        <a href="#scripts">Scripts Prontos</a>
+        <a href="#simulador">Simulador</a>
+        <a href="#prompts">Prompts</a>
+        <a href="#checklist-final">Checklist Final</a>
+      </nav>
+    </div>
+
+    <section class="section-band" id="comece-aqui">
+      <div class="section-head">
+        <span class="module-number">01 · Comece Aqui</span>
+        <h2>WhatsApp é diagnóstico</h2>
+        <p>O WhatsApp não é só um lugar para passar preço. É onde o personal transforma interesse em decisão ao conduzir a pessoa por uma conversa clara, natural e consultiva.</p>
+        <div class="quote-line">Quem manda preço antes de entender o problema vira orçamento. Quem diagnostica antes de ofertar vira solução.</div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="glass-card stat"><strong>1</strong><span>Lead chama</span></div>
+        <div class="glass-card stat"><strong>2</strong><span>Você responde rápido</span></div>
+        <div class="glass-card stat"><strong>3</strong><span>Faz perguntas certas</span></div>
+        <div class="glass-card stat"><strong>4</strong><span>Diagnostica o problema</span></div>
+        <div class="glass-card stat"><strong>5</strong><span>Convida para começar</span></div>
+      </div>
+
+      <div class="flow-grid">
+        <div class="flow-item" data-step="01"><strong>Lead chama</strong><span>A conversa começa com interesse, curiosidade ou pedido de preço.</span></div>
+        <div class="flow-item" data-step="02"><strong>Você acolhe</strong><span>Responde com segurança e abre espaço para entender melhor.</span></div>
+        <div class="flow-item" data-step="03"><strong>Qualifica</strong><span>Descobre objetivo, situação, dor e momento de decisão.</span></div>
+        <div class="flow-item" data-step="04"><strong>Diagnostica</strong><span>Mostra que entendeu o problema antes de vender.</span></div>
+        <div class="flow-item" data-step="05"><strong>Oferta</strong><span>Apresenta o acompanhamento como caminho claro.</span></div>
+        <div class="flow-item" data-step="06"><strong>Preço</strong><span>Fala investimento com contexto e valor percebido.</span></div>
+        <div class="flow-item" data-step="07"><strong>Fechamento</strong><span>Faz uma pergunta de avanço e conduz o próximo passo.</span></div>
+        <div class="flow-item" data-step="08"><strong>Objeção</strong><span>Responde dúvidas sem discutir ou pressionar.</span></div>
+        <div class="flow-item" data-step="09"><strong>Follow-up</strong><span>Retoma com contexto quando a conversa esfriar.</span></div>
+        <div class="flow-item" data-step="10"><strong>Decisão</strong><span>Ajuda o lead a enxergar o caminho e agir.</span></div>
+      </div>
+
+      <div class="tool-panel">
+        <div class="tool-panel-head">
+          <div>
+            <h3>Seus dados rápidos</h3>
+            <p>Preencha uma vez e use como base para adaptar os scripts durante as conversas.</p>
+          </div>
+        </div>
+        <div class="field-grid">
+          <label>Meu nome:<input data-store="profile.nome" placeholder="Ex: João Silva" /></label>
+          <label>Nome da minha oferta:<input data-store="profile.ofertaNome" placeholder="Ex: Consultoria Shape em 90 dias" /></label>
+          <label>Meu público:<input data-store="profile.publico" placeholder="Ex: mulheres iniciantes que querem emagrecer" /></label>
+          <label>Principal resultado prometido:<input data-store="profile.resultado" placeholder="Ex: rotina de treino possível e acompanhada" /></label>
+          <label>Formato do atendimento:<input data-store="profile.formato" placeholder="Online, presencial ou híbrido" /></label>
+          <label>Preço inicial:<input data-store="profile.precoInicial" placeholder="Ex: R$ 297/mês" /></label>
+          <label>Condição de pagamento:<input data-store="profile.condicao" placeholder="Ex: Pix ou 3x no cartão" /></label>
+          <label>Link de pagamento:<input data-store="profile.linkPagamento" placeholder="Cole seu link" /></label>
+          <label>Link do WhatsApp:<input data-store="profile.linkWhatsapp" placeholder="Ex: https://wa.me/55..." /></label>
+          <label>Palavra-chave de entrada:<input data-store="profile.palavra" placeholder="Ex: QUERO TREINAR" /></label>
+        </div>
+      </div>
+      <div class="checklist" data-checklist="comece-aqui"></div>
+    </section>
+
+    <div id="modulesRoot"></div>
+
+    <footer class="footer">
+      <p>Venda no WhatsApp não é convencer à força. É conduzir uma conversa clara, consultiva e estratégica até a decisão.</p>
+    </footer>
+  </main>
+
+  <script>
+    const STORAGE_PREFIX = "scriptVendasWA.";
+
+    const checklistMap = {
+      "comece-aqui": [
+        "Entendi que WhatsApp é conversa de diagnóstico",
+        "Pareei meu atendimento com uma lógica de etapas",
+        "Preenchi meus dados rápidos de venda"
+      ]
+    };
+
+    const modules = [
+      {
+        id: "preparar",
+        number: "02",
+        title: "Preparar Atendimento",
+        intro: "Antes de responder leads, deixe sua oferta, preço, condições e perguntas prontas. Sem isso, cada conversa vira improviso.",
+        steps: [
+          "Defina qual oferta você vende.",
+          "Escolha para quem essa oferta é mais indicada.",
+          "Escreva o resultado principal que você ajuda a buscar.",
+          "Explique como funciona o acompanhamento.",
+          "Tenha preço, condições, bônus e CTA prontos.",
+          "Separe perguntas que precisa fazer antes de ofertar."
+        ],
+        tool: {
+          title: "Minha Estrutura de Venda",
+          description: "Use estes campos como base para todos os scripts do app.",
+          fields: [
+            ["Minha oferta principal:", "preparar.oferta", "Ex: acompanhamento online individual"],
+            ["Meu público:", "preparar.publico", "Ex: homens ocupados que querem voltar a treinar"],
+            ["Resultado principal:", "preparar.resultado", "Ex: consistência, direção e evolução"],
+            ["Formato do atendimento:", "preparar.formato", "Ex: treino online + suporte semanal"],
+            ["Duração do acompanhamento:", "preparar.duracao", "Ex: 12 semanas"],
+            ["Preço:", "preparar.preco", "Ex: R$ 297/mês"],
+            ["Forma de pagamento:", "preparar.pagamento", "Ex: Pix, cartão ou recorrência"],
+            ["Bônus:", "preparar.bonus", "Ex: avaliação inicial gratuita"],
+            ["Garantia ou segurança oferecida:", "preparar.garantia", "Ex: ajuste semanal do plano"],
+            ["Link de pagamento:", "preparar.link", "Cole seu link"],
+            ["CTA de fechamento:", "preparar.cta", "Ex: Posso te enviar o próximo passo?"]
+          ]
+        },
+        scripts: [
+          {
+            title: "Resumo da sua oferta",
+            button: "Copiar modelo",
+            text: "Minha oferta principal é [oferta].\nEla é indicada para [público].\nO principal resultado buscado é [resultado].\nFunciona com [formato] durante [duração].\nO investimento é [preço] e o próximo passo é [CTA]."
+          }
+        ],
+        checklist: [
+          "Defini minha oferta",
+          "Defini meu público principal",
+          "Defini o resultado que entrego",
+          "Defini preço e forma de pagamento",
+          "Defini bônus ou condição",
+          "Defini meu CTA de fechamento",
+          "Tenho perguntas de diagnóstico prontas"
+        ],
+        action: "Antes de falar com novos leads, revise estes campos por 3 minutos. Clareza aqui evita travar quando a pessoa pergunta preço."
+      },
+      {
+        id: "fluxo",
+        number: "03",
+        title: "Fluxo da Conversa",
+        intro: "Toda conversa de venda precisa seguir uma sequência simples. O lead deve sentir que você entendeu o momento dele antes de apresentar o plano.",
+        timeline: [
+          ["Receber o lead", "Responda de forma rápida, simpática e direcionada."],
+          ["Entender o objetivo", "Descubra se quer emagrecer, ganhar massa, voltar a treinar ou melhorar a rotina."],
+          ["Descobrir a dor", "Entenda o que está impedindo o resultado."],
+          ["Diagnosticar", "Mostre que existe uma causa e um caminho."],
+          ["Apresentar solução", "Explique o acompanhamento de forma simples."],
+          ["Falar preço", "Apresente valor depois de contexto."],
+          ["Conduzir decisão", "Convide para começar ou responda objeções."]
+        ],
+        scripts: [
+          {
+            title: "Mapa de conversa",
+            button: "Copiar fluxo",
+            text: "1. Responder e acolher.\n2. Perguntar objetivo.\n3. Entender situação atual.\n4. Descobrir dificuldade principal.\n5. Fazer diagnóstico.\n6. Apresentar acompanhamento.\n7. Falar preço com contexto.\n8. Fazer pergunta de avanço.\n9. Fazer follow-up se a pessoa sumir."
+          }
+        ],
+        checklist: [
+          "Sei receber o lead",
+          "Sei perguntar o objetivo",
+          "Sei descobrir a dor",
+          "Sei fazer diagnóstico",
+          "Sei apresentar minha solução",
+          "Sei falar preço",
+          "Sei conduzir decisão"
+        ],
+        action: "Use o fluxo como trilho. Você não precisa decorar palavra por palavra, mas precisa saber qual é a próxima etapa da conversa."
+      },
+      {
+        id: "primeira-resposta",
+        number: "04",
+        title: "Primeira Resposta",
+        intro: "A primeira resposta abre a conversa. Evite começar com preço seco ou explicação genérica. Comece entendendo o objetivo.",
+        chat: [
+          ["lead", "Oi, quanto custa sua consultoria?"],
+          ["you", "Te explico sim. Antes, só pra eu não te passar algo genérico: qual é seu objetivo principal hoje?"]
+        ],
+        scripts: [
+          {
+            title: "Lead veio do post",
+            button: "Copiar mensagem",
+            text: "Boa! Vi que você veio pelo post.\nMe conta uma coisa: seu objetivo hoje é emagrecer, ganhar massa ou voltar a treinar com constância?"
+          },
+          {
+            title: "Lead veio dos stories",
+            button: "Copiar mensagem",
+            text: "Boa! Que bom que respondeu.\nMe conta rapidinho: o que mais está te travando hoje nos treinos?"
+          },
+          {
+            title: "Lead pergunta quanto custa",
+            button: "Copiar mensagem",
+            text: "Te explico sim.\nAntes, só pra eu não te passar algo genérico: qual é seu objetivo principal hoje?"
+          },
+          {
+            title: "Lead manda tenho interesse",
+            button: "Copiar mensagem",
+            text: "Boa! Para eu te orientar melhor, me conta: você já treina atualmente ou está começando agora?"
+          },
+          {
+            title: "Lead chega sem contexto",
+            button: "Copiar mensagem",
+            text: "Oi! Que bom falar com você.\nPara eu entender melhor e te explicar certinho: qual resultado você está buscando hoje?"
+          }
+        ],
+        checklist: [
+          "Tenho resposta para quem vem do post",
+          "Tenho resposta para quem vem dos stories",
+          "Tenho resposta para quem pergunta preço",
+          "Tenho resposta para quem manda tenho interesse",
+          "Não começo conversa jogando preço"
+        ],
+        action: "Salve as primeiras respostas mais usadas no WhatsApp Business para acelerar seu atendimento."
+      },
+      {
+        id: "qualificacao",
+        number: "05",
+        title: "Qualificação",
+        intro: "Qualificar é entender se a pessoa tem fit com o acompanhamento. Não deve parecer interrogatório, deve parecer interesse real.",
+        steps: [
+          "Pergunte o objetivo principal.",
+          "Entenda se a pessoa treina hoje ou está parada.",
+          "Descubra há quanto tempo ela tenta alcançar esse resultado.",
+          "Pergunte a maior dificuldade.",
+          "Entenda disponibilidade de treino e intenção de início.",
+          "Mande no máximo 2 ou 3 perguntas por mensagem."
+        ],
+        scripts: [
+          {
+            title: "Qualificação leve",
+            button: "Copiar perguntas",
+            text: "Entendi. Me responde só mais duas coisas para eu ver o melhor caminho para você:\n\n1. Você já está treinando hoje ou está parado(a)?\n2. Qual sua maior dificuldade: constância, alimentação, treino ou falta de orientação?"
+          },
+          {
+            title: "Qualificação direta",
+            button: "Copiar perguntas",
+            text: "Boa. Para eu entender se meu acompanhamento faz sentido para você, me responde rapidinho:\n\n1. Qual seu objetivo principal?\n2. Quantas vezes por semana você consegue treinar?\n3. Você quer começar ainda este mês?"
+          },
+          {
+            title: "Perguntas principais",
+            button: "Copiar lista",
+            text: "Qual é seu principal objetivo hoje?\nVocê já treina atualmente ou está parado(a)?\nHá quanto tempo você tenta alcançar esse resultado?\nQual sua maior dificuldade hoje?\nQuantas vezes por semana você consegue treinar?\nVocê prefere acompanhamento online, presencial ou tanto faz?\nVocê tem alguma limitação, lesão ou restrição?\nVocê pretende começar quando?"
+          }
+        ],
+        checklist: [
+          "Perguntei objetivo",
+          "Perguntei situação atual",
+          "Perguntei dificuldade",
+          "Perguntei disponibilidade",
+          "Perguntei intenção de início",
+          "Não mandei perguntas demais de uma vez"
+        ],
+        action: "Escolha de 3 a 5 perguntas base para não transformar a conversa em formulário."
+      },
+      {
+        id: "diagnostico",
+        number: "06",
+        title: "Diagnóstico",
+        intro: "Diagnóstico é quando você transforma as respostas do lead em percepção de valor. Você mostra que entendeu o problema e aponta um caminho.",
+        scripts: [
+          {
+            title: "Fórmula do diagnóstico",
+            button: "Copiar fórmula",
+            text: "Pelo que você me contou...\no principal problema parece ser...\nisso geralmente acontece porque...\no caminho ideal seria..."
+          },
+          {
+            title: "Pessoa sem constância",
+            button: "Copiar diagnóstico",
+            text: "Pelo que você me contou, o principal problema não parece ser falta de vontade.\nParece ser falta de uma rotina de treino que caiba na sua semana.\n\nQuando o treino não se adapta à rotina da pessoa, ela começa animada, mas não consegue manter.\nO ideal seria montar algo possível de seguir e ir ajustando conforme sua evolução."
+          },
+          {
+            title: "Treina e não vê resultado",
+            button: "Copiar diagnóstico",
+            text: "Pelo que você me contou, você já tem esforço.\nO que parece estar faltando é direção.\n\nQuando a pessoa treina sem progressão, sem ajuste e sem um plano claro, ela até cansa, mas não necessariamente evolui.\nO ideal seria organizar um treino com objetivo, frequência e acompanhamento."
+          },
+          {
+            title: "Quer emagrecer",
+            button: "Copiar diagnóstico",
+            text: "Pelo que você me falou, seu desafio não é só treinar.\nÉ conseguir manter uma rotina que ajude no emagrecimento sem depender de motivação todos os dias.\n\nO caminho ideal é um plano simples, ajustado à sua realidade e acompanhado de perto."
+          },
+          {
+            title: "Iniciante",
+            button: "Copiar diagnóstico",
+            text: "Pelo que você me contou, você precisa começar com segurança e clareza.\nO erro de muita gente é copiar treino pronto e acabar se frustrando ou até se machucando.\n\nO ideal é começar com um plano adaptado ao seu nível e ir evoluindo aos poucos."
+          }
+        ],
+        checklist: [
+          "Usei as informações do lead",
+          "Mostrei que entendi a dor",
+          "Expliquei a causa do problema",
+          "Apontei um caminho",
+          "Não diagnostiquei de forma genérica",
+          "Não prometi resultado impossível"
+        ],
+        action: "O diagnóstico deve soar como leitura do caso, não como palestra. Use o que a pessoa contou."
+      },
+      {
+        id: "oferta",
+        number: "07",
+        title: "Apresentação da Oferta",
+        intro: "Apresente o acompanhamento como solução para o problema diagnosticado. A oferta precisa ser simples, clara e conectada ao que o lead falou.",
+        scripts: [
+          {
+            title: "Fórmula da apresentação",
+            button: "Copiar fórmula",
+            text: "No meu acompanhamento, eu te ajudo com...\nFunciona assim...\nA ideia é...\nPara o seu caso, faria sentido porque..."
+          },
+          {
+            title: "Modelo geral",
+            button: "Copiar oferta",
+            text: "No meu acompanhamento, eu monto um plano de treino personalizado de acordo com seu objetivo, rotina e nível atual.\n\nA ideia é você não ficar mais treinando no escuro.\nEu organizo o caminho, acompanho sua evolução e faço os ajustes necessários conforme você for avançando.\n\nPara o seu caso, faz sentido porque você precisa de um plano que caiba na sua rotina e te dê direção."
+          },
+          {
+            title: "Para emagrecimento",
+            button: "Copiar oferta",
+            text: "No seu caso, o acompanhamento seria focado em emagrecimento com uma rotina possível de manter.\n\nEu monto seus treinos de acordo com seu nível, sua rotina e sua disponibilidade, e vou ajustando conforme sua evolução.\n\nA ideia é parar de depender de motivação e ter um plano claro para seguir."
+          },
+          {
+            title: "Para hipertrofia",
+            button: "Copiar oferta",
+            text: "No seu caso, o foco seria ganho de massa com treino estruturado e progressão.\n\nEu organizo seu treino de acordo com seu nível, frequência e objetivo, para você parar de treinar aleatório e começar a evoluir com mais direção."
+          },
+          {
+            title: "Para iniciante",
+            button: "Copiar oferta",
+            text: "Como você está começando agora, o mais importante é criar uma base segura.\n\nEu monto um plano simples, progressivo e adaptado para você evoluir sem se sentir perdido(a) na academia."
+          }
+        ],
+        checklist: [
+          "Expliquei como funciona",
+          "Conectei a oferta à dor do lead",
+          "Falei de benefícios concretos",
+          "Evitei explicação longa demais",
+          "Deixei claro o próximo passo"
+        ],
+        action: "Depois de apresentar a oferta, pare e faça uma pergunta. Conversa boa tem direção, não monólogo."
+      },
+      {
+        id: "preco",
+        number: "08",
+        title: "Como Falar Preço",
+        intro: "Preço precisa vir junto com valor, contexto e próximo passo. Mandar apenas o número transforma a venda em comparação de orçamento.",
+        scripts: [
+          {
+            title: "Estrutura para falar preço",
+            button: "Copiar estrutura",
+            text: "O acompanhamento inclui...\nFunciona por...\nO investimento é...\nE para começar..."
+          },
+          {
+            title: "Modelo geral",
+            button: "Copiar preço",
+            text: "O acompanhamento inclui treino personalizado, ajustes conforme sua evolução e suporte para você não ficar perdido(a).\n\nFunciona por [duração/período].\n\nO investimento é de R$[valor] por [período].\n\nPara começar, eu preciso só confirmar seus dados e já organizo seu primeiro passo."
+          },
+          {
+            title: "Com parcelamento",
+            button: "Copiar preço",
+            text: "O acompanhamento fica R$[valor à vista] ou [condição parcelada].\n\nEle inclui [principais entregas].\n\nSe fizer sentido para você, eu já te envio o próximo passo para começarmos."
+          },
+          {
+            title: "Comparação de valor",
+            button: "Copiar preço",
+            text: "Pensando que você vai ter um plano montado para sua rotina e acompanhamento durante [período], o investimento fica R$[valor].\n\nA ideia é justamente você parar de perder tempo tentando sozinho(a) e ter um caminho claro para seguir."
+          },
+          {
+            title: "Quando pergunta preço logo",
+            button: "Copiar resposta",
+            text: "Te passo sim.\n\nSó para eu te explicar o plano certo e não te mandar algo genérico: você busca mais emagrecimento, ganho de massa ou voltar a treinar com constância?"
+          },
+          {
+            title: "Depois de qualificar",
+            button: "Copiar preço",
+            text: "Pelo que você me contou, o plano que mais faz sentido é o [nome do plano].\n\nEle inclui [entregas principais] e o investimento é R$[valor].\n\nSe fizer sentido, já posso te explicar o próximo passo para começar."
+          }
+        ],
+        checklist: [
+          "Falei preço com contexto",
+          "Expliquei o que está incluso",
+          "Relacionei valor ao problema do lead",
+          "Não mandei preço seco",
+          "Fiz convite para próximo passo"
+        ],
+        action: "Treine falar o preço em voz alta até a frase soar natural. Insegurança no texto também aparece no WhatsApp."
+      },
+      {
+        id: "objecoes",
+        number: "09",
+        title: "Objeções",
+        intro: "Objeção não é ataque. É dúvida, medo ou falta de clareza. Responda validando, reforçando valor e convidando para o próximo passo.",
+        accordions: [
+          ["Está caro", "Entendo.\n\nE é normal pensar no valor antes de começar.\nMas pelo que você me contou, o ponto é que você já tentou algumas vezes e ainda não conseguiu manter resultado.\n\nA ideia do acompanhamento é justamente te dar direção para não continuar perdendo tempo tentando sozinho(a).\n\nSe você quiser, posso te mostrar a opção mais simples para começar."],
+          ["Vou pensar", "Claro, sem problema.\n\nSó para eu entender e te ajudar melhor: o que pesa mais para você decidir hoje?\nÉ o valor, tempo, insegurança de começar ou dúvida se vai conseguir manter?"],
+          ["Não tenho tempo", "Entendo.\n\nJustamente por isso o acompanhamento pode fazer sentido.\nA ideia não é te passar um treino impossível, mas montar algo que caiba na sua rotina real.\n\nMesmo com poucos dias na semana, dá para organizar um plano melhor do que tentar fazer tudo sem direção."],
+          ["Tenho medo de não conseguir", "Eu entendo.\n\nMuita gente sente isso porque já começou outras vezes e parou.\nPor isso o plano precisa ser adaptado ao seu nível e à sua rotina, não baseado em algo impossível de manter.\n\nA ideia é começar de um jeito possível e evoluir aos poucos."],
+          ["Vou ver e te aviso", "Combinado.\n\nSó para eu saber como te orientar: você está mais perto de começar agora ou ainda está só pesquisando possibilidades?"],
+          ["Preciso falar com meu marido/esposa", "Claro, faz sentido.\n\nPara te ajudar a explicar melhor, posso resumir em uma mensagem simples o que está incluso e como funcionaria para você."],
+          ["Agora não posso", "Entendo.\n\nMe diz uma coisa: você pretende começar em breve ou acha melhor eu te chamar daqui alguns dias para ver se faz sentido?"],
+          ["Já tentei e não consegui", "Entendo.\n\nE isso acontece muito quando a pessoa tenta seguir algo que não foi feito para a realidade dela.\nO ponto aqui é justamente montar um caminho possível, considerando sua rotina, seu nível e suas dificuldades."]
+        ],
+        scripts: [
+          {
+            title: "Estrutura para objeção",
+            button: "Copiar estrutura",
+            text: "Entendo você.\nReforço o ponto principal.\nMostro uma nova perspectiva.\nConvido para próximo passo."
+          }
+        ],
+        checklist: [
+          "Respondi sem discutir",
+          "Validei a preocupação",
+          "Reforcei o valor",
+          "Fiz uma pergunta ou convite",
+          "Não pressionei de forma agressiva",
+          "Não prometi resultado garantido"
+        ],
+        action: "Quando a pessoa objeta, diminua a velocidade. A resposta boa não briga com o medo, ela organiza a decisão."
+      },
+      {
+        id: "fechamento",
+        number: "10",
+        title: "Fechamento",
+        intro: "Não termine a apresentação com silêncio. Sempre finalize com uma pergunta de avanço que mostre o próximo passo.",
+        scripts: [
+          {
+            title: "Perguntas de fechamento",
+            button: "Copiar perguntas",
+            text: "Faz sentido para você começar dessa forma?\nQuer que eu te envie o próximo passo para garantir sua vaga?\nVocê prefere começar ainda essa semana ou na próxima?\nQuer que eu já organize seu início por aqui?\nPosso te enviar as informações para começar?"
+          },
+          {
+            title: "Fechamento simples",
+            button: "Copiar fechamento",
+            text: "Pelo que você me contou, esse acompanhamento faz bastante sentido para o seu momento.\n\nSe você quiser começar, eu já te envio o próximo passo e organizo tudo para você iniciar ainda essa semana."
+          },
+          {
+            title: "Fechamento com vaga",
+            button: "Copiar fechamento",
+            text: "Hoje eu consigo encaixar mais [número] pessoas nesse acompanhamento.\n\nSe fizer sentido para você, posso separar sua vaga e te mandar o próximo passo."
+          },
+          {
+            title: "Fechamento com escolha",
+            button: "Copiar fechamento",
+            text: "Para o seu caso, temos duas possibilidades:\n\n1. Começar com o acompanhamento [opção 1].\n2. Entrar no plano [opção 2].\n\nPelo que você me contou, eu indicaria a primeira opção.\nQuer seguir por ela?"
+          }
+        ],
+        checklist: [
+          "Fiz uma pergunta de avanço",
+          "Mostrei o próximo passo",
+          "Evitei terminar com qualquer coisa me chama",
+          "Dei segurança para começar",
+          "Não pressionei de forma exagerada"
+        ],
+        action: "Troque encerramentos passivos por perguntas simples. O lead precisa saber qual é o próximo movimento."
+      },
+      {
+        id: "follow-up",
+        number: "11",
+        title: "Follow-up",
+        intro: "Follow-up não é cobrança. É continuação da conversa quando a pessoa pediu para pensar, visualizou e não respondeu ou esfriou no meio do caminho.",
+        accordions: [
+          ["No mesmo dia", "Passando só para saber se ficou alguma dúvida sobre o acompanhamento ou sobre como funcionaria para você."],
+          ["No dia seguinte", "Oi, [nome]. Pensei no que você me contou ontem sobre [dor/objetivo].\n\nAcho que o principal para você agora seria começar com algo simples e possível de manter.\n\nFicou alguma dúvida que eu possa te ajudar?"],
+          ["Depois de alguns dias", "Oi, [nome]. Tudo bem?\n\nNa última vez você comentou que queria [objetivo].\nVocê ainda pensa em começar ou prefere deixar para outro momento?"],
+          ["Para quem achou caro", "Oi, [nome]. Passando só para te dizer que, se o plano completo não for o melhor momento agora, posso te mostrar uma opção mais simples para começar."],
+          ["Para quem disse vou pensar", "Oi, [nome]. Você conseguiu pensar melhor sobre o acompanhamento?\n\nMe fala com sinceridade: o que ainda está te deixando em dúvida?"]
+        ],
+        checklist: [
+          "Fiz follow-up com contexto",
+          "Não cobrei de forma seca",
+          "Usei o nome da pessoa",
+          "Retomei a dor ou objetivo",
+          "Fiz uma pergunta simples",
+          "Dei espaço para resposta"
+        ],
+        action: "O melhor follow-up parece cuidado, não pressão. Retome algo que a pessoa falou e faça uma pergunta fácil de responder."
+      },
+      {
+        id: "scripts",
+        number: "12",
+        title: "Scripts Prontos",
+        intro: "Uma biblioteca prática de mensagens para copiar, adaptar e enviar em diferentes cenários de conversa.",
+        accordions: [
+          ["Lead veio pelo Instagram", "Boa! Vi que você veio pelo Instagram.\n\nMe conta uma coisa: seu objetivo hoje é emagrecer, ganhar massa, voltar a treinar ou melhorar sua rotina?"],
+          ["Lead pediu informações", "Claro, te explico sim.\n\nAntes, para eu te passar a orientação certa: você já treina hoje ou está começando agora?"],
+          ["Lead pediu preço", "Te passo sim.\n\nSó para eu não te mandar algo genérico: qual é seu objetivo principal hoje e quantas vezes por semana você consegue treinar?"],
+          ["Lead quer emagrecer", "Entendi.\n\nPara emagrecimento, o mais importante é ter um plano que caiba na sua rotina e que você consiga manter.\n\nMe conta: sua maior dificuldade hoje é alimentação, constância, treino ou falta de orientação?"],
+          ["Lead quer ganhar massa", "Boa.\n\nPara ganho de massa, o treino precisa ter estrutura, progressão e ajuste.\nVocê já treina hoje ou ainda está começando?"],
+          ["Lead está parado", "Entendi.\n\nNesse caso, o ideal é começar com um plano simples e progressivo, para você voltar sem se sobrecarregar.\n\nQuantas vezes por semana você conseguiria treinar hoje?"],
+          ["Lead tem pouco tempo", "Entendo.\n\nJustamente por isso o treino precisa ser adaptado à sua rotina, não o contrário.\n\nHoje você teria quantos dias por semana disponíveis para treinar?"],
+          ["Lead sumiu", "Oi, [nome]. Tudo bem?\n\nPassando só para saber se ficou alguma dúvida sobre o acompanhamento ou se prefere que eu te explique de uma forma mais simples."],
+          ["Lead interagiu depois de sumir", "Vi que você respondeu ali nos stories.\n\nPelo que você tinha me contado sobre [objetivo], acho que ainda faz sentido organizar um plano para você.\n\nQuer que eu te mostre o caminho mais simples para começar?"],
+          ["Lead quer começar", "Perfeito.\n\nEntão o próximo passo é [explique o próximo passo: pagamento, avaliação, formulário ou agendamento].\n\nAssim que você confirmar, eu já organizo seu início e te passo as primeiras orientações."]
+        ],
+        checklist: [
+          "Separei scripts para leads do Instagram",
+          "Separei scripts para pedido de preço",
+          "Separei scripts para emagrecimento",
+          "Separei scripts para hipertrofia",
+          "Separei scripts para lead sumido",
+          "Separei script para lead pronto para começar"
+        ],
+        action: "Copie os cenários mais frequentes para atalhos do WhatsApp Business e ajuste com seu tom de voz."
+      },
+      {
+        id: "simulador",
+        number: "13",
+        title: "Simulador",
+        intro: "Preencha o contexto do lead e gere uma mensagem personalizada para diagnóstico, oferta e próximo passo.",
+        simulator: true,
+        checklist: [
+          "Preenchi o nome do lead",
+          "Preenchi objetivo e dificuldade",
+          "Indiquei um plano coerente",
+          "Gerei uma mensagem personalizada",
+          "Copiei a mensagem antes de enviar"
+        ],
+        action: "Use o simulador para criar uma primeira versão. Depois ajuste 10% do texto para ficar natural no seu jeito de falar."
+      },
+      {
+        id: "prompts",
+        number: "14",
+        title: "Prompts",
+        intro: "Use estes prompts para gerar variações próprias de scripts, respostas, diagnósticos e follow-ups com IA.",
+        accordions: [
+          ["Prompt 1 · Criar script para minha oferta", "Você é um especialista em vendas consultivas pelo WhatsApp para personal trainers.\n\nCrie um script completo para vender minha oferta.\n\nMinha oferta:\n[descreva]\n\nMeu público:\n[descreva]\n\nMeu preço:\n[descreva]\n\nMeu formato de atendimento:\n[online, presencial ou híbrido]\n\nMeu principal diferencial:\n[descreva]\n\nQuero um script com:\n1. primeira resposta;\n2. perguntas de qualificação;\n3. diagnóstico;\n4. apresentação da solução;\n5. forma de falar preço;\n6. fechamento;\n7. follow-up;\n8. respostas para objeções comuns."],
+          ["Prompt 2 · Melhorar minha resposta", "Você é um especialista em vendas pelo WhatsApp.\n\nMelhore a resposta abaixo para ficar mais clara, natural e persuasiva, sem parecer forçada.\n\nMinha resposta atual:\n[cole a resposta]\n\nContexto da conversa:\n[explique o contexto]\n\nObjetivo da mensagem:\n[ex: qualificar, apresentar oferta, responder objeção, fazer follow-up, fechar]\n\nCrie 3 versões:\n1. mais direta;\n2. mais consultiva;\n3. mais premium."],
+          ["Prompt 3 · Responder objeção", "Você é um especialista em vendas consultivas para personal trainers.\n\nMe ajude a responder esta objeção no WhatsApp:\n\nObjeção do lead:\n[cole a objeção]\n\nContexto:\n[explique o que o lead quer e o que já foi conversado]\n\nMinha oferta:\n[descreva]\n\nCrie uma resposta que:\n1. valide a preocupação;\n2. reforce o valor do acompanhamento;\n3. não pareça agressiva;\n4. faça uma pergunta ou convite para avançar."],
+          ["Prompt 4 · Criar follow-up", "Você é um especialista em follow-up pelo WhatsApp.\n\nCrie uma mensagem de follow-up para este lead.\n\nContexto:\n[explique o que aconteceu]\n\nO lead disse:\n[cole a última mensagem]\n\nMinha oferta:\n[descreva]\n\nObjetivo:\nretomar a conversa sem parecer insistente.\n\nCrie 5 opções de follow-up:\n1. curto;\n2. consultivo;\n3. com retomada da dor;\n4. com opção mais simples;\n5. com pergunta direta."],
+          ["Prompt 5 · Diagnóstico personalizado", "Você é um personal trainer especialista em venda consultiva.\n\nCom base nas respostas do lead abaixo, crie um diagnóstico simples para eu enviar no WhatsApp.\n\nRespostas do lead:\n[cole as respostas]\n\nMinha oferta:\n[descreva]\n\nCrie:\n1. diagnóstico do problema;\n2. explicação simples da causa;\n3. caminho recomendado;\n4. transição para apresentar meu acompanhamento."]
+        ],
+        errors: [
+          ["Mandar preço rápido demais", "O lead compara preço, não valor."],
+          ["Falar demais sobre você", "A conversa não conecta com a dor do lead."],
+          ["Não fazer perguntas", "Você apresenta uma oferta genérica."],
+          ["Responder seco", "O lead perde interesse."],
+          ["Não fazer follow-up", "Você perde leads que ainda estavam pensando."],
+          ["Encerrar com qualquer coisa me chama", "A pessoa não avança."],
+          ["Prometer resultado garantido", "Cria expectativa perigosa e pouco profissional."],
+          ["Pressionar demais", "A pessoa sente desespero e se afasta."]
+        ],
+        checklist: [
+          "Copiei prompt para criar script da minha oferta",
+          "Copiei prompt para melhorar respostas",
+          "Copiei prompt para objeções",
+          "Copiei prompt para follow-up",
+          "Copiei prompt para diagnóstico",
+          "Revisei os erros comuns"
+        ],
+        action: "Use IA como assistente de escrita, mas sempre revise para manter o texto humano, ético e fiel à sua entrega."
+      },
+      {
+        id: "checklist-final",
+        number: "15",
+        title: "Checklist Final",
+        intro: "Finalize marcando o que já está pronto. Quando tudo estiver completo, seu script deixa de ser teoria e vira ferramenta de atendimento.",
+        checklist: [
+          "Defini minha oferta principal",
+          "Defini meu público",
+          "Defini meu preço",
+          "Defini meu CTA",
+          "Tenho primeira resposta pronta",
+          "Tenho perguntas de qualificação",
+          "Sei fazer diagnóstico",
+          "Sei apresentar minha oferta",
+          "Sei falar preço com contexto",
+          "Tenho respostas para objeções",
+          "Tenho mensagens de follow-up",
+          "Tenho scripts por cenário",
+          "Testei o simulador",
+          "Copiei meus scripts principais",
+          "Estou pronto para responder leads com mais segurança"
+        ],
+        closing: true,
+        action: "Seu script está pronto. Agora você não precisa improvisar toda vez que um lead chama."
+      }
+    ];
+
+    function escapeHtml(value) {
+      return String(value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function renderModules() {
+      const root = document.getElementById("modulesRoot");
+      root.innerHTML = modules.map((module) => {
+        const parts = [];
+        parts.push(`<section class="module" id="${module.id}">`);
+        parts.push(`<div class="section-head"><span class="module-number">${module.number} · ${escapeHtml(module.title)}</span><h2>${escapeHtml(module.title)}</h2><p class="module-intro">${escapeHtml(module.intro)}</p></div>`);
+
+        if (module.steps) {
+          parts.push(`<div class="glass-card"><h3>Passo a passo</h3><ul class="steps-list">${module.steps.map((step) => `<li>${escapeHtml(step)}</li>`).join("")}</ul></div>`);
+        }
+
+        if (module.timeline) {
+          parts.push(`<div class="flow-grid timeline-grid">${module.timeline.map((item, index) => `<div class="flow-item" data-step="${String(index + 1).padStart(2, "0")}"><strong>${escapeHtml(item[0])}</strong><span>${escapeHtml(item[1])}</span></div>`).join("")}</div>`);
+        }
+
+        if (module.chat) {
+          parts.push(`<div class="chat-stack">${module.chat.map((bubble) => `<div class="chat-bubble ${bubble[0]}">${escapeHtml(bubble[1])}</div>`).join("")}</div>`);
+        }
+
+        if (module.tool) {
+          parts.push(renderToolPanel(module.tool));
+        }
+
+        if (module.scripts) {
+          parts.push(`<div class="script-grid">${module.scripts.map(renderScriptCard).join("")}</div>`);
+        }
+
+        if (module.accordions) {
+          parts.push(`<div class="tool-panel"><div class="tool-panel-head"><div><h3>Biblioteca copiável</h3><p>Abra, revise e copie o modelo que fizer sentido para o cenário.</p></div></div>${module.accordions.map(renderAccordion).join("")}</div>`);
+        }
+
+        if (module.errors) {
+          parts.push(`<div class="tool-panel"><div class="tool-panel-head"><div><h3>Erros comuns no WhatsApp</h3><p>Revise estes pontos para manter sua venda consultiva e profissional.</p></div></div><div class="error-grid">${module.errors.map((error) => `<div class="glass-card"><h4>${escapeHtml(error[0])}</h4><p>${escapeHtml(error[1])}</p></div>`).join("")}</div></div>`);
+        }
+
+        if (module.simulator) {
+          parts.push(renderSimulator());
+        }
+
+        parts.push(`<div class="tool-panel"><div class="tool-panel-head"><div><h3>Checklist do módulo</h3><p>Marque conforme aplicar. Seu progresso fica salvo neste navegador.</p></div></div><div class="checklist" data-checklist="${module.id}"></div></div>`);
+
+        if (module.action) {
+          parts.push(`<div class="action-box"><strong>Ação prática</strong><p>${escapeHtml(module.action)}</p></div>`);
+        }
+
+        if (module.closing) {
+          parts.push(`<div class="final-message" id="finalMessage"><strong>Parabéns. Seu script de vendas está pronto para ser usado.</strong><p>Venda no WhatsApp não é convencer à força. É conduzir uma conversa que faz a pessoa enxergar que precisa de direção.</p></div>`);
+        }
+
+        parts.push(`</section>`);
+        return parts.join("");
+      }).join("");
+    }
+
+    function renderToolPanel(tool) {
+      return `
+        <div class="tool-panel">
+          <div class="tool-panel-head">
+            <div>
+              <h3>${escapeHtml(tool.title)}</h3>
+              <p>${escapeHtml(tool.description)}</p>
+            </div>
+          </div>
+          <div class="field-grid">
+            ${tool.fields.map(([label, key, placeholder]) => `<label>${escapeHtml(label)}<input data-store="${escapeHtml(key)}" placeholder="${escapeHtml(placeholder)}" /></label>`).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderScriptCard(script) {
+      return `
+        <article class="script-card">
+          <div class="script-head">
+            <h4><span class="wa-dot"></span>${escapeHtml(script.title)}</h4>
+            <button class="copy-btn" type="button">${escapeHtml(script.button || "Copiar mensagem")}</button>
+          </div>
+          <pre class="copy-content">${escapeHtml(script.text)}</pre>
+        </article>
+      `;
+    }
+
+    function renderAccordion(item) {
+      return `
+        <details>
+          <summary>${escapeHtml(item[0])}</summary>
+          <div class="details-body">
+            <article class="script-card">
+              <div class="script-head">
+                <h4><span class="wa-dot"></span>Modelo pronto</h4>
+                <button class="copy-btn" type="button">Copiar mensagem</button>
+              </div>
+              <pre class="copy-content">${escapeHtml(item[1])}</pre>
+            </article>
+          </div>
+        </details>
+      `;
+    }
+
+    function renderSimulator() {
+      const fields = [
+        ["Nome do lead:", "sim.nome", "Ex: Camila"],
+        ["Objetivo do lead:", "sim.objetivo", "Ex: emagrecer com constância"],
+        ["Dificuldade principal:", "sim.dificuldade", "Ex: falta de rotina"],
+        ["Situação atual:", "sim.situacao", "Ex: treina 2x por semana, mas sem plano"],
+        ["Tipo de plano indicado:", "sim.plano", "Ex: acompanhamento online individual"],
+        ["Preço:", "sim.preco", "Ex: R$ 297/mês"],
+        ["Próximo passo:", "sim.proximo", "Ex: preencher a avaliação inicial e confirmar a vaga"]
+      ];
+
+      return `
+        <div class="tool-panel">
+          <div class="tool-panel-head">
+            <div>
+              <h3>Gerador de mensagem personalizada</h3>
+              <p>Preencha com as respostas do lead e gere uma mensagem base para adaptar e enviar.</p>
+            </div>
+          </div>
+          <div class="simulator-grid">
+            ${fields.map(([label, key, placeholder]) => `<label>${escapeHtml(label)}<input data-store="${escapeHtml(key)}" data-sim="${escapeHtml(key)}" placeholder="${escapeHtml(placeholder)}" /></label>`).join("")}
+          </div>
+          <div class="sim-actions">
+            <button class="btn btn-primary" id="generateSim" type="button"><span class="btn-icon">✦</span> Gerar mensagem personalizada</button>
+            <button class="btn" id="clearSim" type="button"><span class="btn-icon">×</span> Limpar simulador</button>
+          </div>
+          <div class="sim-output-wrap">
+            <pre class="sim-output copy-content" id="simOutput">Sua mensagem personalizada aparecerá aqui.</pre>
+            <button class="copy-btn" type="button" id="copySim">Copiar mensagem personalizada</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function hydrateChecklists() {
+      document.querySelectorAll("[data-checklist]").forEach((container) => {
+        const id = container.dataset.checklist;
+        const module = modules.find((item) => item.id === id);
+        const items = checklistMap[id] || (module ? module.checklist : []);
+        container.innerHTML = items.map((text, index) => {
+          const key = `${id}.${index}`;
+          const inputId = `check-${id}-${index}`;
+          return `
+            <label class="check-item" for="${inputId}">
+              <input id="${inputId}" type="checkbox" data-check="${escapeHtml(key)}" />
+              <span>${escapeHtml(text)}</span>
+            </label>
+          `;
+        }).join("");
+      });
+    }
+
+    function loadSavedState() {
+      document.querySelectorAll("[data-store]").forEach((field) => {
+        const value = localStorage.getItem(STORAGE_PREFIX + field.dataset.store);
+        if (value !== null) field.value = value;
+      });
+
+      document.querySelectorAll("[data-check]").forEach((checkbox) => {
+        checkbox.checked = localStorage.getItem(STORAGE_PREFIX + "check." + checkbox.dataset.check) === "1";
+      });
+
+      const simOutput = document.getElementById("simOutput");
+      const savedOutput = localStorage.getItem(STORAGE_PREFIX + "sim.output");
+      if (simOutput && savedOutput) simOutput.textContent = savedOutput;
+
+      updateProgress();
+    }
+
+    function bindEvents() {
+      document.addEventListener("input", (event) => {
+        const field = event.target.closest("[data-store]");
+        if (!field) return;
+        localStorage.setItem(STORAGE_PREFIX + field.dataset.store, field.value);
+      });
+
+      document.addEventListener("change", (event) => {
+        const checkbox = event.target.closest("[data-check]");
+        if (!checkbox) return;
+        localStorage.setItem(STORAGE_PREFIX + "check." + checkbox.dataset.check, checkbox.checked ? "1" : "0");
+        updateProgress();
+      });
+
+      document.addEventListener("click", (event) => {
+        const copyButton = event.target.closest(".copy-btn");
+        if (copyButton) {
+          const scope = copyButton.closest(".script-card, .sim-output-wrap");
+          const content = scope ? scope.querySelector(".copy-content") : null;
+          if (content) copyToClipboard(content.textContent, copyButton);
+        }
+      });
+
+      const generateButton = document.getElementById("generateSim");
+      const clearButton = document.getElementById("clearSim");
+
+      if (generateButton) {
+        generateButton.addEventListener("click", generateSimulation);
+      }
+
+      if (clearButton) {
+        clearButton.addEventListener("click", () => {
+          document.querySelectorAll("[data-sim]").forEach((field) => {
+            field.value = "";
+            localStorage.removeItem(STORAGE_PREFIX + field.dataset.store);
+          });
+          const simOutput = document.getElementById("simOutput");
+          simOutput.textContent = "Sua mensagem personalizada aparecerá aqui.";
+          localStorage.removeItem(STORAGE_PREFIX + "sim.output");
+        });
+      }
+    }
+
+    async function copyToClipboard(text, button) {
+      const original = button.textContent;
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text.trim());
+        } else {
+          const temp = document.createElement("textarea");
+          temp.value = text.trim();
+          temp.setAttribute("readonly", "");
+          temp.style.position = "fixed";
+          temp.style.left = "-9999px";
+          document.body.appendChild(temp);
+          temp.select();
+          document.execCommand("copy");
+          temp.remove();
+        }
+        button.textContent = "Copiado!";
+      } catch (error) {
+        button.textContent = "Selecione e copie";
+      }
+      setTimeout(() => {
+        button.textContent = original;
+      }, 1800);
+    }
+
+    function getValue(key, fallback) {
+      const field = document.querySelector(`[data-store="${key}"]`);
+      return field && field.value.trim() ? field.value.trim() : fallback;
+    }
+
+    function generateSimulation() {
+      const nome = getValue("sim.nome", "[nome]");
+      const objetivo = getValue("sim.objetivo", "[objetivo]");
+      const dificuldade = getValue("sim.dificuldade", "[dificuldade]");
+      const situacao = getValue("sim.situacao", "[situação atual]");
+      const plano = getValue("sim.plano", "[tipo de plano]");
+      const preco = getValue("sim.preco", "[preço]");
+      const proximo = getValue("sim.proximo", "[próximo passo]");
+
+      const message = `Oi, ${nome}. Pelo que você me contou, seu objetivo é ${objetivo} e hoje sua maior dificuldade é ${dificuldade}.
+
+Pelo seu momento atual (${situacao}), o que faz mais sentido é um acompanhamento com ${plano}, porque assim conseguimos montar um caminho adaptado à sua rotina e ao seu nível atual.
+
+Esse plano funciona com orientação, ajustes e acompanhamento para você não precisar treinar no escuro. O investimento é de R$${preco.replace(/^R\$\s?/i, "")}.
+
+Se fizer sentido para você, o próximo passo é ${proximo}.`;
+
+      const output = document.getElementById("simOutput");
+      output.textContent = message;
+      localStorage.setItem(STORAGE_PREFIX + "sim.output", message);
+    }
+
+    function updateProgress() {
+      const checks = Array.from(document.querySelectorAll("[data-check]"));
+      const total = checks.length;
+      const checked = checks.filter((item) => item.checked).length;
+      const percent = total ? Math.round((checked / total) * 100) : 0;
+
+      document.getElementById("progressText").innerHTML = `Progresso do Script: <strong>${percent}%</strong>`;
+      document.getElementById("progressCount").textContent = `${checked} de ${total} etapas concluídas`;
+      document.getElementById("progressFill").style.width = `${percent}%`;
+
+      const finalMessage = document.getElementById("finalMessage");
+      if (finalMessage) {
+        finalMessage.classList.toggle("show", percent === 100);
+      }
+    }
+
+    renderModules();
+    hydrateChecklists();
+    bindEvents();
+    loadSavedState();
+  </script>
+</body>
+</html>
